@@ -1,0 +1,243 @@
+{
+    "active": false,
+    "connections": {
+        "Run Apify caption Actor": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Validate caption result",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Submit video form": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Run Apify caption Actor",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Validate caption result": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Download captioned MP4",
+                        "type": "main"
+                    }
+                ]
+            ]
+        }
+    },
+    "meta": {
+        "templateCredsSetupCompleted": false
+    },
+    "name": "Add burned-in captions and trim silence from a video URL with Apify",
+    "nodes": [
+        {
+            "id": "b2c3d4e5-0001-4000-8000-000000000001",
+            "name": "Template overview",
+            "parameters": {
+                "color": 4,
+                "content": "## Add captions to a short video from a form\n\n### How it works\nSubmit a direct public HTTPS MP4/MOV URL (maximum 200 MB and 180 seconds), choose a caption style, and optionally trim silence or center-crop to 9:16. The workflow runs the author's Apify Actor synchronously, validates its result, then downloads the finished MP4 as binary data for your next storage or publishing step. It returns burned-in captions only: no transcript, SRT or VTT. The private output link expires after 24 hours and the output is scheduled for deletion after 2 days, so save the downloaded file promptly. Caption quality depends on clear speech; the crop does not track a speaker.\n\n### Setup\nCreate your own Apify API token, then select it in **Run Apify caption Actor** as Header Auth with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Apify usage may cost money. Test with a short clip first because synchronous runs can time out on longer videos. Connect your own Drive, Slack or publishing node after **Download captioned MP4**.\n\n### Customization\nReplace the form trigger with a storage or webhook trigger, or change the default caption style and crop options.",
+                "height": 560,
+                "width": 560
+            },
+            "position": [
+                -640,
+                -420
+            ],
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1
+        },
+        {
+            "id": "b2c3d4e5-0002-4000-8000-000000000002",
+            "name": "Section: form",
+            "parameters": {
+                "color": 6,
+                "content": "## 1 \u00b7 Collect video options\nThe form accepts only a direct public HTTPS MP4/MOV file URL, not a YouTube, TikTok or Drive viewing page.",
+                "height": 120,
+                "width": 300
+            },
+            "position": [
+                180,
+                -180
+            ],
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1
+        },
+        {
+            "id": "b2c3d4e5-0003-4000-8000-000000000003",
+            "name": "Section: processing",
+            "parameters": {
+                "color": 6,
+                "content": "## 2 \u00b7 Caption, validate and download\nRuns the disclosed Apify Actor, checks for a completed private MP4 link, then downloads it as binary data.",
+                "height": 120,
+                "width": 760
+            },
+            "position": [
+                520,
+                -180
+            ],
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1
+        },
+        {
+            "id": "b2c3d4e5-0004-4000-8000-000000000004",
+            "name": "Submit video form",
+            "parameters": {
+                "formDescription": "Paste a direct public HTTPS MP4/MOV URL (max 200 MB and 180 seconds). This workflow runs an Apify Actor built by the template author; Apify usage may cost money. Output is a captioned MP4 only, with no transcript or SRT.",
+                "formFields": {
+                    "values": [
+                        {
+                            "fieldLabel": "Video URL",
+                            "fieldType": "text",
+                            "placeholder": "https://example.com/video.mp4",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Caption Style",
+                            "fieldOptions": {
+                                "values": [
+                                    {
+                                        "option": "hormozi"
+                                    },
+                                    {
+                                        "option": "karaoke"
+                                    },
+                                    {
+                                        "option": "minimal"
+                                    }
+                                ]
+                            },
+                            "fieldType": "dropdown",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Trim Silence",
+                            "fieldOptions": {
+                                "values": [
+                                    {
+                                        "option": "Yes"
+                                    },
+                                    {
+                                        "option": "No"
+                                    }
+                                ]
+                            },
+                            "fieldType": "dropdown",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Crop 9:16 Vertical",
+                            "fieldOptions": {
+                                "values": [
+                                    {
+                                        "option": "No"
+                                    },
+                                    {
+                                        "option": "Yes"
+                                    }
+                                ]
+                            },
+                            "fieldType": "dropdown",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Language Code (optional)",
+                            "fieldType": "text",
+                            "placeholder": "en",
+                            "requiredField": false
+                        }
+                    ]
+                },
+                "formTitle": "Add Captions to a Video",
+                "options": {
+                    "path": "auto-caption-video"
+                }
+            },
+            "position": [
+                240,
+                80
+            ],
+            "type": "n8n-nodes-base.formTrigger",
+            "typeVersion": 2.2
+        },
+        {
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": null,
+                    "name": "Apify API token"
+                }
+            },
+            "id": "b2c3d4e5-0005-4000-8000-000000000005",
+            "name": "Run Apify caption Actor",
+            "parameters": {
+                "authentication": "genericCredentialType",
+                "contentType": "json",
+                "genericAuthType": "httpHeaderAuth",
+                "jsonBody": "={{ JSON.stringify({ video_url: $json['Video URL'], preset: $json['Caption Style'] || 'hormozi', trim_silence: $json['Trim Silence'] === 'Yes', crop_vertical: $json['Crop 9:16 Vertical'] === 'Yes', language: $json['Language Code (optional)'] || undefined }) }}",
+                "method": "POST",
+                "options": {
+                    "timeout": 310000
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "url": "https://api.apify.com/v2/actors/mansoorulha165~video-auto-captioner/run-sync-get-dataset-items"
+            },
+            "position": [
+                560,
+                80
+            ],
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2
+        },
+        {
+            "id": "b2c3d4e5-0006-4000-8000-000000000006",
+            "name": "Validate caption result",
+            "parameters": {
+                "jsCode": "const item = $input.first().json;\nif (!item || item.status !== 'completed' || typeof item.output_url !== 'string' || !item.output_url.startsWith('https://')) {\n  throw new Error('Caption job did not return a completed HTTPS MP4 link. Try a shorter clip, or check the Actor run in Apify.');\n}\nreturn [{ json: item }];"
+            },
+            "position": [
+                820,
+                80
+            ],
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2
+        },
+        {
+            "id": "b2c3d4e5-0007-4000-8000-000000000007",
+            "name": "Download captioned MP4",
+            "parameters": {
+                "method": "GET",
+                "options": {
+                    "response": {
+                        "response": {
+                            "outputPropertyName": "data",
+                            "responseFormat": "file"
+                        }
+                    },
+                    "timeout": 120000
+                },
+                "url": "={{ $json.output_url }}"
+            },
+            "position": [
+                1080,
+                80
+            ],
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2
+        }
+    ],
+    "pinData": {},
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "tags": []
+}
